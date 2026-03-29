@@ -1,0 +1,21 @@
+# Keep the build context small and never ship secrets or local state.
+**/node_modules
+**/vendor
+**/.git
+**/.github
+**/.DS_Store
+**/Thumbs.db
+
+# Secrets & local-only files.
+portal-euprava/.env
+portal-euprava/.env.backup
+portal-euprava/.env.production
+
+# Regenerated inside the image / at boot.
+portal-euprava/database/database.sqlite
+portal-euprava/storage/logs/*.log
+portal-euprava/storage/framework/cache/data/*
+portal-euprava/storage/framework/sessions/*
+portal-euprava/storage/framework/views/*
+portal-euprava-frontend/build
+portal-euprava-frontend/coverage
