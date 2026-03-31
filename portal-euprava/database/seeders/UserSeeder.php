@@ -9,7 +9,13 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin (jedan, fiksan mail radi lakšeg logovanja).
+        // ───────────────────────────────────────────────────────────────
+        // Fiksni DEMO nalozi — po jedan za svaku ulogu, sa lako pamtljivim
+        // podacima za prijavu. Omogućavaju prikaz cele aplikacije iz ugla
+        // svake uloge (CITIZEN / OFFICER / ADMIN).
+        // ───────────────────────────────────────────────────────────────
+
+        // ADMIN demo nalog.
         User::factory()->admin()->create([
             'name' => 'Admin Portal',
             'email' => 'admin123@euprava.test',
@@ -17,9 +23,7 @@ class UserSeeder extends Seeder
             'jmbg' => '1111111111111',
         ]);
 
-        // Glavni demo građanin sa fiksnim, čitljivim podacima za prijavu.
-        // Ovo je JEDINO ručno definisano lično ime u seed-u; sva ostala imena
-        // dolaze iz Faker-a (en_US locale -> američka imena).
+        // CITIZEN demo nalog — jedino ručno definisano lično ime u seed-u.
         User::factory()->citizen()->create([
             'name' => 'Ksenija Cvjetan',
             'email' => 'ksenija@euprava.test',
@@ -27,10 +31,20 @@ class UserSeeder extends Seeder
             'jmbg' => '2222222222222',
         ]);
 
-        // Officers (službenici) - američka imena iz Faker-a.
-        User::factory()->count(3)->officer()->create();
+        // OFFICER demo nalog — američko ime (Faker stil), ali fiksna prijava
+        // da bi se mogla demonstrirati obrada zahteva iz ugla službenika.
+        User::factory()->officer()->create([
+            'name' => 'Michael Johnson',
+            'email' => 'officer@euprava.test',
+            'password' => 'officer123',
+            'jmbg' => '3333333333333',
+        ]);
 
-        // Citizens (građani) - američka imena iz Faker-a.
-        User::factory()->count(9)->citizen()->create();
+        // ───────────────────────────────────────────────────────────────
+        // Dodatni korisnici za obim podataka — američka imena iz Faker-a
+        // (APP_FAKER_LOCALE=en_US).
+        // ───────────────────────────────────────────────────────────────
+        User::factory()->count(2)->officer()->create();
+        User::factory()->count(8)->citizen()->create();
     }
 }
