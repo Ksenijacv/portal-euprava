@@ -26,9 +26,11 @@
 
 ## 🔗 Live demo
 
-> 🚀 **Aplikacija se pušta u rad jednim klikom.** Klikni dugme ispod — Render automatski pročita `render.yaml`, build-uje Docker image, izvrši `migrate --seed` i pokrene servis. Nakon deploy-a, javni URL stoji ovde:
+> 🌐 **Live aplikacija:** **https://portal-euprava.onrender.com** — ✅ deploy-ovano na **Render**-u (jedan Docker servis: React + Laravel).
 >
-> **▶️ Live URL:** _popunjava se nakon prvog deploy-a_ (očekivano `https://portal-euprava.onrender.com`; ako je naziv zauzet, Render dodeli sufiks).
+> Aplikacija se pušta u rad i **jednim klikom** (dugme ispod) — Render pročita `render.yaml`, build-uje Docker image, izvrši `migrate --seed` i pokrene servis.
+>
+> ⏳ _Napomena: na besplatnom planu servis „zaspi” posle neaktivnosti, pa prvo učitavanje može potrajati ~30–60 s dok se ne probudi._
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ksenijacv/portal-euprava)
 
