@@ -30,7 +30,7 @@
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ksenijacv/portal-euprava)
 
-Deploy-ovana instanca **dolazi sa već popunjenim (seed-ovanim) podacima**: 3 institucije, 3 servisa sa dinamičkim poljima, 14 korisnika i ~20 demo zahteva. Možete se odmah prijaviti pomoću [demo naloga](#-demo-nalozi).
+Deploy-ovana instanca **dolazi sa već popunjenim (seed-ovanim) podacima**: 3 institucije, 3 servisa sa dinamičkim poljima, 13 korisnika (3 fiksna demo naloga + 10 Faker korisnika) i ~22 demo zahteva raspoređenih po svim statusima. Možete se odmah prijaviti pomoću [demo naloga](#-demo-nalozi).
 
 ---
 
@@ -350,14 +350,20 @@ Bazni prefiks: **`/api`**. Sve rute osim registracije i prijave zahtevaju `Autho
 
 ## 🔑 Demo nalozi
 
-Seed kreira sledeće naloge (lozinke su iste i na lokalu i na deploy-u):
+Seed kreira **fiksni demo nalog za svaku ulogu** (lozinke su iste i na lokalu i na deploy-u), da bi se aplikacija mogla isprobati iz svakog ugla:
 
-| Uloga | Email | Lozinka |
-|---|---|---|
-| 👤 **CITIZEN** (glavni demo nalog) | `ksenija@euprava.test` | `ksenija123` |
-| 🛠️ **ADMIN** | `admin123@euprava.test` | `admin123` |
+| Uloga | Ime | Email | Lozinka |
+|---|---|---|---|
+| 👤 **CITIZEN** | Ksenija Cvjetan | `ksenija@euprava.test` | `ksenija123` |
+| 🧑‍💼 **OFFICER** | Michael Johnson | `officer@euprava.test` | `officer123` |
+| 🛠️ **ADMIN** | Admin Portal | `admin123@euprava.test` | `admin123` |
 
-> Glavni građanin u seed-u je **Ksenija Cvjetan** — jedino ručno definisano lično ime. Ostali korisnici (službenici i građani) dobijaju **američka imena** preko Faker-a (`APP_FAKER_LOCALE=en_US`), vidi [`UserSeeder.php`](portal-euprava/database/seeders/UserSeeder.php) i [`UserFactory.php`](portal-euprava/database/factories/UserFactory.php). Lozinka službenika/ostalih građana je `password`.
+**Seeder je osmišljen kao demo cele aplikacije:**
+- **Ksenija** (građanin) ima po jedan zahtev u **svakom statusu** (DRAFT, SUBMITTED, IN_REVIEW, APPROVED, REJECTED) — vide se svi prikazi i ceo tok obrade.
+- **Michael Johnson** (službenik) ima popunjen **inbox** (nedodeljeni SUBMITTED zahtevi) i listu **„Assigned to me”** (već obrađeni zahtevi).
+- **Admin** vidi sve institucije, servise, korisnike i agregiranu statistiku.
+
+> Jedino ručno definisano lično ime u seed-u je **Ksenija Cvjetan**. Ostali korisnici (uključujući službenika Michael Johnson i dodatne građane) dobijaju **američka imena** preko Faker-a (`APP_FAKER_LOCALE=en_US`), vidi [`UserSeeder.php`](portal-euprava/database/seeders/UserSeeder.php), [`ServiceRequestSeeder.php`](portal-euprava/database/seeders/ServiceRequestSeeder.php) i [`UserFactory.php`](portal-euprava/database/factories/UserFactory.php). Lozinka dodatnih (Faker) naloga je `password`.
 
 ---
 
