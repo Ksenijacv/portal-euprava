@@ -9,70 +9,107 @@ use Illuminate\Database\Seeder;
 
 class ServiceRequestSeeder extends Seeder
 {
+    /**
+     * Pravi zahteve tako da aplikacija ima smislen demo iz ugla svake uloge:
+     *  - DEMO građanin (Ksenija) ima po jedan zahtev u svakom statusu,
+     *  - DEMO službenik (Michael Johnson) ima i inbox (nedodeljeni SUBMITTED)
+     *    i već obrađene zahteve ("Assigned to me"),
+     *  - ostali korisnici daju obim podataka za statistiku.
+     */
     public function run(): void
     {
-        $citizens = User::where('role', 'CITIZEN')->get();
+        $services = Service::with('fields')->get()->values();
+
+        $demoCitizen = User::where('email', 'ksenija@euprava.test')->first();
+        $demoOfficer = User::where('email', 'officer@euprava.test')->first();
+
         $officers = User::where('role', 'OFFICER')->get();
-        $services = Service::with('fields')->get();
+        $otherCitizens = User::where('role', 'CITIZEN')
+            ->where('id', '!=', optional($demoCitizen)->id)
+            ->get();
 
-        foreach ($citizens as $citizen) {
-            // Svaki građanin dobije 2 zahteva, za demonstraciju veza.
-            for ($i = 0; $i < 2; $i++) {
-                $service = $services->random();
+        // 1) DEMO građanin: po jedan zahtev u SVAKOM statusu (svi prikazi + tok).
+        $allStatuses = ['DRAFT', 'SUBMITTED', 'IN_REVIEW', 'APPROVED', 'REJECTED'];
+        foreach ($allStatuses as $i => $status) {
+            $service = $services[$i % $services->count()];
+            $officerId = in_array($status, ['IN_REVIEW', 'APPROVED', 'REJECTED'], true)
+                ? optional($demoOfficer)->id
+                : null;
+            $this->makeRequest($demoCitizen, $service, $status, $officerId);
+        }
 
-                // Distribucija statusa.
-                $statusPool = ['DRAFT', 'SUBMITTED', 'IN_REVIEW', 'APPROVED', 'REJECTED'];
-                $status = $statusPool[array_rand($statusPool)];
+        // 2) INBOX službenika: nedodeljeni SUBMITTED zahtevi drugih građana.
+        foreach ($otherCitizens->take(4) as $citizen) {
+            $this->makeRequest($citizen, $services->random(), 'SUBMITTED', null);
+        }
 
-                $officerId = null;
-                $officerNote = null;
+        // 3) "Assigned to me": zahtevi koje je DEMO službenik već obradio.
+        $processed = ['IN_REVIEW', 'APPROVED', 'REJECTED'];
+        foreach ($otherCitizens->take(5)->values() as $idx => $citizen) {
+            $status = $processed[$idx % count($processed)];
+            $this->makeRequest($citizen, $services->random(), $status, optional($demoOfficer)->id);
+        }
 
-                if (in_array($status, ['IN_REVIEW', 'APPROVED', 'REJECTED'], true)) {
-                    $officerId = $officers->random()->id;
-                    $officerNote = $status === 'REJECTED'
-                        ? 'Nedostaju podaci ili dokumentacija.'
-                        : 'Zahtev je pregledan i evidentiran.';
-                }
+        // 4) Ostatak — slučajna raspodela statusa za obim/statistiku.
+        foreach ($otherCitizens as $citizen) {
+            $service = $services->random();
+            $status = $allStatuses[array_rand($allStatuses)];
+            $officerId = in_array($status, ['IN_REVIEW', 'APPROVED', 'REJECTED'], true)
+                ? $officers->random()->id
+                : null;
+            $this->makeRequest($citizen, $service, $status, $officerId);
+        }
+    }
 
-                // Form data se gradi iz definisanih polja.
-                $formData = [];
-                foreach ($service->fields as $field) {
-                    $formData[$field->key] = $this->fakeValueForField($field->data_type, $field->options);
-                }
+    /**
+     * Kreira jedan ServiceRequest sa popunjenom form_data mapom, prilogom i
+     * statusom plaćanja u skladu sa servisom i statusom zahteva.
+     */
+    private function makeRequest(User $citizen, Service $service, string $status, ?int $officerId): void
+    {
+        $officerNote = null;
+        if (in_array($status, ['IN_REVIEW', 'APPROVED', 'REJECTED'], true)) {
+            $officerNote = $status === 'REJECTED'
+                ? 'Nedostaju podaci ili dokumentacija.'
+                : 'Zahtev je pregledan i evidentiran.';
+        }
 
-                // Attachment logika (ako servis to traži).
-                $attachment = null;
-                if ((bool) $service->requires_attachment) {
-                    $attachment = 'uploads/demo/attachment_' . $citizen->id . '_' . now()->timestamp . '.pdf';
-                }
+        // Form data se gradi iz definisanih polja servisa (dinamička forma).
+        $formData = [];
+        foreach ($service->fields as $field) {
+            $formData[$field->key] = $this->fakeValueForField($field->data_type, $field->options);
+        }
 
-                // Payment logika.
-                $paymentStatus = 'NOT_REQUIRED';
-                $paymentDate = null;
+        // Prilog (ako servis to zahteva).
+        $attachment = null;
+        if ((bool) $service->requires_attachment) {
+            $attachment = 'uploads/demo/attachment_' . $citizen->id . '_' . now()->timestamp . '.pdf';
+        }
 
-                if ((float) $service->fee > 0) {
-                    if ($status === 'APPROVED') {
-                        $paymentStatus = 'PAID';
-                        $paymentDate = now()->subDays(rand(0, 10));
-                    } else {
-                        $paymentStatus = 'NOT_PAID';
-                    }
-                }
-
-                ServiceRequest::factory()->create([
-                    'user_id' => $citizen->id,
-                    'service_id' => $service->id,
-                    'processed_by' => $officerId,
-                    'status' => $status,
-                    'citizen_note' => 'Molim obradu zahteva.',
-                    'officer_note' => $officerNote,
-                    'attachment' => $attachment,
-                    'form_data' => $formData,
-                    'payment_status' => $paymentStatus,
-                    'payment_date' => $paymentDate,
-                ]);
+        // Plaćanje.
+        $paymentStatus = 'NOT_REQUIRED';
+        $paymentDate = null;
+        if ((float) $service->fee > 0) {
+            if ($status === 'APPROVED') {
+                $paymentStatus = 'PAID';
+                $paymentDate = now()->subDays(rand(0, 10));
+            } else {
+                $paymentStatus = 'NOT_PAID';
             }
         }
+
+        ServiceRequest::factory()->create([
+            'user_id' => $citizen->id,
+            'service_id' => $service->id,
+            'processed_by' => $officerId,
+            'status' => $status,
+            'citizen_note' => 'Molim obradu zahteva.',
+            'officer_note' => $officerNote,
+            'attachment' => $attachment,
+            'form_data' => $formData,
+            'payment_status' => $paymentStatus,
+            'payment_date' => $paymentDate,
+        ]);
     }
 
     private function fakeValueForField(string $dataType, $options)
