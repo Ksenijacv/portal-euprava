@@ -26,7 +26,9 @@
 
 ## 🔗 Live demo
 
-> 🌐 **Aplikacija:** _https://portal-euprava.onrender.com_ — _(link se popunjava nakon prvog deploy-a na Render; vidi sekciju [Deployment](#-deployment))_
+> 🌐 **Aplikacija:** _https://portal-euprava.onrender.com_ — _(tačan link potvrđuje Render nakon prvog deploy-a; vidi sekciju [Deployment](#-deployment))_
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ksenijacv/portal-euprava)
 
 Deploy-ovana instanca **dolazi sa već popunjenim (seed-ovanim) podacima**: 3 institucije, 3 servisa sa dinamičkim poljima, 14 korisnika i ~20 demo zahteva. Možete se odmah prijaviti pomoću [demo naloga](#-demo-nalozi).
 
@@ -402,6 +404,10 @@ Aplikacija se deploy-uje na **Render** kao jedan **Docker web service**. Repozit
 - **[`render.yaml`](render.yaml)** — Render Blueprint (plan `free`, env varijable, health check `/`).
 
 ### Koraci
+
+**Najbrže (jedan klik):** kliknite na dugme [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ksenijacv/portal-euprava) iznad — Render automatski pročita `render.yaml` i ponudi deploy ovog repozitorijuma.
+
+**Ručno:**
 
 1. Push koda na GitHub.
 2. Na [dashboard.render.com](https://dashboard.render.com) → **New + → Blueprint** → poveži ovaj repozitorijum.
